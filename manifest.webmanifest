@@ -1,0 +1,14 @@
+{
+  "name": "Near Enough",
+  "short_name": "Near Enough",
+  "description": "A daily estimation game played at a pub dartboard.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#120a06",
+  "theme_color": "#120a06",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

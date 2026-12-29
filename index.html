@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Near Enough: a daily estimation game</title>
+<meta name="description" content="Five numbers a day, five darts. Guess each one: the closer you are, the closer your dart lands to the bullseye. Same board for everyone, new one at midnight.">
+<meta name="theme-color" content="#120a06">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Near Enough">
+<meta property="og:description" content="Five numbers a day, five darts. How close can you get?">
+<meta property="og:image" content="https://tsulu.github.io/near-enough-site/og.png">
+<meta property="og:url" content="https://tsulu.github.io/near-enough-site/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{color-scheme:dark;background:#120a06;color:#e9e5d8;font:22px/1.2 'VT323',ui-monospace,monospace;-webkit-font-smoothing:none}
+#scene{position:fixed;left:0;top:0;image-rendering:pixelated;image-rendering:crisp-edges;z-index:0}
+#top{position:fixed;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(16px,env(safe-area-inset-left));font:11px/1.4 'Press Start 2P',monospace;color:#f0e2bd;text-shadow:2px 2px 0 #120a06;transition:opacity .2s}
+h1{margin:0;font:clamp(14px,3.8vw,22px)/1 'Press Start 2P',monospace;color:#f6e7b8;text-shadow:3px 3px 0 #120a06}
+#meta{margin-top:6px;font-size:9px;color:#c9bf9f}
+#meta b{color:#f2c94c;font-weight:400}
+.tb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#top{flex-wrap:wrap}
+.ib{min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;color:#24150c}
+.ib svg{width:20px;height:18px;display:block}
+#bSound[aria-pressed=false]{background:#3b4a43;color:#9fb0a6;box-shadow:inset -4px -4px 0 #26312c,inset 4px 4px 0 #56685f,0 4px 0 #0c0704}
+#modal{position:fixed;inset:0;z-index:5;background:rgba(12,7,4,.78);display:grid;place-items:center;padding:16px}
+#modal[hidden]{display:none}
+.mbox{width:min(480px,100%);max-height:calc(100% - 24px);overflow:auto;background:#1d2622;padding:18px 20px 20px;border:6px solid #6b4226;box-shadow:0 0 0 3px #24150c,inset 0 0 0 3px #131a17,0 10px 0 rgba(0,0,0,.4)}
+.mbox>button{margin-top:16px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 14px;text-align:center}
+.nums b{display:block;font:clamp(16px,5vw,24px)/1.2 'Press Start 2P',monospace;color:#fff;font-weight:400}
+.nums span{font-size:17px;color:#9fb0a6;line-height:1}
+.bars{display:grid;gap:5px;margin:6px 0 14px}
+.bars div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;font-size:18px}
+.bars i{display:block;height:18px;background:#4b5d55;min-width:4px;font:10px/18px 'Press Start 2P',monospace;color:#120a06;padding-left:4px;font-style:normal}
+.bars i.on{background:#f2c94c}
+a{color:#f2c94c}
+.rst{font-size:9px;padding:0 10px;min-height:44px;background:#7a2a24;color:#f6e7b8;box-shadow:inset -4px -4px 0 #4e1814,inset 4px 4px 0 #a5453c,0 4px 0 #0c0704}
+.timer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 10px}
+.timer b{display:block;height:12px;background:#0f1513;box-shadow:0 0 0 2px #0c0704}
+.timer i{display:block;height:100%;background:#f2c94c}
+#tnum{font:12px/1 'Press Start 2P',monospace;min-width:3ch;text-align:right;color:#f2c94c}
+.timer.warn i{background:#e8574a}
+.timer.warn #tnum{color:#ff8a7a;animation:blink .5s steps(2,start) infinite}
+@keyframes blink{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.timer.warn #tnum{animation:none}}
+.mbox.w,#modal.wide .mbox{width:min(760px,100%)}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 12px;text-align:center}
+.hero div{background:#131a17;padding:12px 4px;box-shadow:0 0 0 2px #0c0704}
+.hero b{display:block;font:clamp(20px,6vw,34px)/1.1 'Press Start 2P',monospace;color:#f2c94c;font-weight:400}
+.hero span{color:#9fb0a6;font-size:18px}
+.tabs{margin:4px 0 10px}
+.tabs button{min-height:40px;font-size:10px}
+.lb{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#131a17;padding:8px 10px;line-height:1.05}
+.lb li.me{box-shadow:inset 0 0 0 2px #f2c94c}
+.lb .rk{font:11px 'Press Start 2P',monospace;color:#9fb0a6}
+.lb b{font:14px 'Press Start 2P',monospace;color:#fff;font-weight:400;white-space:nowrap}
+.lb b small{font-size:.6em;color:#9fb0a6}
+.dz{display:flex;gap:3px}.dz i{width:10px;height:10px;box-shadow:0 0 0 1px #0c0704}
+.tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px}
+.tro div{background:#131a17;padding:12px 8px;text-align:center;box-shadow:0 0 0 2px #0c0704;line-height:1.1}
+.tro svg{width:36px;height:36px;display:block;margin:0 auto 8px}
+.tro b{display:block;font-weight:400;color:#fff}
+.tro span{font-size:17px;color:#6fcf7f}
+.tro .lock svg{filter:grayscale(1) brightness(.45)}
+.tro .lock span{color:#9fb0a6}
+.cd{font:12px/1.6 'Press Start 2P',monospace;color:#f2c94c}
+#panel{position:fixed;z-index:2;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));max-height:54vh;overflow:auto;background:#1d2622;padding:14px 18px 16px;border:6px solid #6b4226;box-shadow:0 0 0 3px #24150c,inset 0 0 0 3px #131a17,0 10px 0 rgba(0,0,0,.4);transition:opacity .2s}
+.throwing #panel,.throwing #top{opacity:0;pointer-events:none}
+h2,.res{font:13px/1.5 'Press Start 2P',monospace;margin:0 0 8px;color:#f2c94c}
+.res{font-size:clamp(14px,3.6vw,18px)}
+p{margin:0 0 10px}
+.step{font:10px/1.4 'Press Start 2P',monospace;color:#9fb0a6;margin-bottom:6px}
+.q{font-size:28px;line-height:1.05;color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input{font:30px 'VT323',monospace;height:54px;padding:0 12px;flex:1 1 160px;width:100%;background:#0f1513;color:#fff;border:3px dashed #8fa298;border-radius:0}
+input:focus{outline:none;border-style:solid;border-color:#f2c94c}
+.unit{color:#c9d4cd}
+.prev{min-height:24px;color:#9fb0a6;margin:6px 0 10px}
+.err{color:#ff8a7a}
+button{font:12px/1 'Press Start 2P',monospace;min-height:48px;padding:0 18px;border:0;border-radius:0;cursor:pointer;background:#d9a943;color:#24150c;box-shadow:inset -4px -4px 0 #9a6f22,inset 4px 4px 0 #f6d988,0 4px 0 #0c0704}
+button.alt{background:#3b4a43;color:#e9e5d8;box-shadow:inset -4px -4px 0 #26312c,inset 4px 4px 0 #56685f,0 4px 0 #0c0704}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{filter:grayscale(.6) brightness(.7)}
+.rules{list-style:none;padding:0;margin:4px 0 12px;display:grid;gap:4px}
+.rules li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center}
+.sw{width:14px;height:14px;box-shadow:0 0 0 2px #0c0704}
+.big{font:clamp(22px,6vw,32px)/1.2 'Press Start 2P',monospace;color:#fff;margin:2px 0 8px}
+.dim{color:#9fb0a6}
+.chips{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.chip{font:10px/1 'Press Start 2P',monospace;padding:7px 6px;min-width:40px;text-align:center;color:#120a06;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3)}
+#shot{width:100%;max-width:440px;display:block;margin:0 auto;image-rendering:pixelated;box-shadow:0 0 0 3px #0c0704}
+.end #panel{top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;max-height:calc(100% - 72px);width:min(960px,calc(100% - 24px));padding:20px}
+.endgrid{display:grid;gap:20px;align-items:start}
+@media(min-width:760px){.endgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#curve{width:100%;max-width:420px;display:block;margin:4px 0 8px;image-rendering:pixelated}
+.pct{font:12px/1.6 'Press Start 2P',monospace;color:#fff;margin-bottom:4px}
+.pct b{color:#f2c94c;font-weight:400}
+.note{font-size:18px;margin-bottom:14px}
+.list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;border-top:2px dashed #3b4a43;padding-top:8px;line-height:1.05}
+.list .sw{margin-top:4px}
+#hud{position:fixed;z-index:3;left:0;right:0;top:14%;text-align:center;font:clamp(22px,6.5vw,46px)/1 'Press Start 2P',monospace;color:#fff3c4;text-shadow:4px 4px 0 #120a06;pointer-events:none;opacity:0}
+#hud small{display:block;font-size:.3em;margin-top:14px;color:#f2b75b}
+.flying #hud{opacity:1}
+#stamp{position:fixed;z-index:3;left:50%;top:30%;transform:translate(-50%,-50%) scale(0);font:clamp(20px,6vw,40px)/1.15 'Press Start 2P',monospace;text-align:center;white-space:nowrap;text-shadow:4px 4px 0 #120a06,-2px -2px 0 #120a06,2px -2px 0 #120a06,-2px 2px 0 #120a06;pointer-events:none}
+#stamp small{display:block;font-size:.55em;margin-top:10px;color:#fff3c4}
+#stamp.on{animation:pop .36s steps(4,end) forwards}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(0)}60%{transform:translate(-50%,-50%) scale(1.25)}100%{transform:translate(-50%,-50%) scale(1)}}
+@media(prefers-reduced-motion:reduce){#stamp.on{animation:none;transform:translate(-50%,-50%)}}
+[hidden]{display:none!important}
+.pmsg{color:#f2c94c;margin:0 0 6px;min-height:0}
+.pmsg:empty{display:none}
+.code{font:14px 'Press Start 2P',monospace;color:#f2c94c;letter-spacing:2px;font-weight:400}
+.mbox input{font-size:24px;height:46px;flex:1 1 140px}
+.mbox form button{min-height:46px}
+.lb button.x{min-height:32px;min-width:32px;padding:0 8px;font-size:9px;background:#3b4a43;color:#e9e5d8;box-shadow:inset -3px -3px 0 #26312c,inset 3px 3px 0 #56685f}
+.lb button.x.sure{background:#7a2a24;box-shadow:inset -3px -3px 0 #4e1814,inset 3px 3px 0 #a5453c}
+button.link{background:none;box-shadow:none;color:#ff8a7a;padding:0;min-height:0;font:inherit;text-decoration:underline}
+.pfoot{margin-top:18px}
+@media(max-width:520px){.tb{gap:4px}.ib{min-width:38px;min-height:42px}.rst{padding:0 6px}#top{gap:8px;padding-left:12px;padding-right:12px}}
+noscript p{position:fixed;inset:auto 16px 16px;z-index:9;background:#1d2622;padding:16px;border:6px solid #6b4226}
+</style>
+</head>
+<body>
+<noscript><p>Near Enough needs JavaScript switched on to play.</p></noscript><canvas id="scene" aria-hidden="true"></canvas>
+<div id="top"><div><h1>NEAR ENOUGH</h1><div id="meta"></div></div>
+<nav class="tb">
+<button class="alt rst" id="bReset" aria-label="Reset (demo only)" hidden>RESET</button>
+<button class="ib" id="bProfile" aria-label="Your tab and friends"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="currentColor" d="M3 0h3v1H3zM2 1h5v3H2zM3 4h3v1H3zM1 5h7v1H1zM0 6h9v3H0z"/></svg></button>
+<button class="ib" id="bHelp" aria-label="How to play"><svg viewBox="0 0 7 9" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h5v1H1zM0 1h2v2H0zM5 1h2v3H5zM4 4h2v1H4zM3 5h2v1H3zM3 7h2v2H3z"/></svg></button>
+<button class="ib" id="bStats" aria-label="Your stats"><svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="currentColor" d="M0 5h2v4H0zM3 2h2v7H3zM6 0h2v9H6z"/></svg></button>
+<button class="ib" id="bSound" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 11 9" shape-rendering="crispEdges"><path fill="currentColor" d="M0 3h2v3H0zM2 2h1v5H2zM3 1h1v7H3zM4 0h1v9H4z"/><path id="sOn" fill="currentColor" d="M6 3h1v3H6zM8 1h1v1H8zM9 2h1v5H9zM8 7h1v1H8z"/><path id="sOff" fill="currentColor" d="M6 2h1v1H6zM7 3h1v1H7zM8 4h1v1H8zM9 5h1v1H9zM10 6h1v1h-1zM10 2h1v1h-1zM9 3h1v1H9zM7 5h1v1H7zM6 6h1v1H6z" style="display:none"/></svg></button>
+</nav></div>
+<div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle"></h2><div id="mBody"></div><button class="alt" id="mClose">CLOSE</button></div></div>
+<section id="panel" aria-live="polite"></section>
+<div id="hud" aria-live="assertive"></div>
+<div id="stamp"></div>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
