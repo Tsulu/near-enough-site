@@ -5,7 +5,7 @@ const CFG=window.NE_CONFIG||{};
 const PI=Math.PI;
 const $=id=>document.getElementById(id);
 // ---- Day number: day 0 is the launch date (config.js `epoch`, same as ne_epoch() in the database) ----
-const [EY,EM,ED]=(CFG.epoch||'2026-12-29').split('-').map(Number);
+const [EY,EM,ED]=(CFG.epoch||'2026-12-30').split('-').map(Number);
 const today=new Date();
 const day=Math.max(0,Math.round((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-Date.UTC(EY,EM-1,ED))/864e5));
 const no=day+1;
