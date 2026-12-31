@@ -503,7 +503,7 @@ $('bReset').onclick=e=>{
   $('rToday').onclick=()=>{api.resetDay(day);delete ROUNDS[day];localStorage.removeItem('ne3:day:'+day);fresh()};
   $('rAll').onclick=()=>{api.wipe();ROUNDS={};clearLocal();fresh()};
 };
-$('bHelp').onclick=e=>openModal('HOW TO PLAY',rulesHTML(true)+'<p class="dim"><a href="privacy.html">Privacy</a></p>',e.currentTarget);
+$('bHelp').onclick=e=>openModal('HOW TO PLAY',rulesHTML(true)+'<p class="dim"><a href="privacy.html">Privacy</a> · <a href="mailto:contact@nearenuff.com">Contact</a></p>',e.currentTarget);
 $('bStats').onclick=e=>openStats(e.currentTarget);
 function setSound(){
   const b=$('bSound');b.setAttribute('aria-pressed',String(!muted));b.setAttribute('aria-label',muted?'Sound off':'Sound on');
@@ -620,7 +620,7 @@ function paintFoot(){
   const el=$('pFoot');if(!el)return;
   const live=api?.mode==='live',what=ME?.anon?'data':'account';
   if(!live||!pdel){
-    el.innerHTML=`<p class="dim"><a href="privacy.html">Privacy</a>${live?` · <button class="link" id="pDel">Delete my ${what}</button>`:''}</p>`;
+    el.innerHTML=`<p class="dim"><a href="privacy.html">Privacy</a> · <a href="mailto:contact@nearenuff.com">Contact</a>${live?` · <button class="link" id="pDel">Delete my ${what}</button>`:''}</p>`;
     if($('pDel'))$('pDel').onclick=()=>{pdel=true;paintFoot()};
     return;
   }
