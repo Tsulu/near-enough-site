@@ -541,7 +541,7 @@ function paintProfile(soft){
   const s=stats(),live=api?.mode==='live',guest=!ME||ME.anon;
   let acct;
   if(!api||!ME)acct='<p class="dim">Connecting…</p>';
-  else if(!live)acct='<p>Sign-in and a friends leaderboard are coming soon. For now your stats are saved in this browser, so play on the same phone or computer each day.</p>';
+  else if(!live)acct='<p>Demo mode: this copy isn\'t connected to a server, so everything stays in this browser. Add your Supabase keys to <b>config.js</b> to turn on sign-in and friends.</p>';
   else if(guest)acct='<p>You\'re playing as a guest on this device. Sign in to keep your record on any device and see how you fare against your friends.</p><button id="pIn">SIGN IN WITH GOOGLE</button>';
   else if(pname)acct=`<form id="pNameF" class="row"><input id="pName" maxlength="24" value="${esc(ME.name)}" aria-label="Your name"><button>SAVE</button><button type="button" class="alt" id="pNameX">CANCEL</button></form>`;
   else acct=`<p>Signed in as <b>${esc(ME.name||'you')}</b>. That's the name your friends see.</p><div class="row"><button class="alt" id="pNameE">CHANGE NAME</button><button class="alt" id="pOut">SIGN OUT</button></div>`;

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy · Near Enuff</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#120a06;color:#e9e5d8;font:22px/1.35 'VT323',ui-monospace,monospace}
@@ -12,16 +14,38 @@ main{max-width:680px;margin:0 auto;padding:32px 20px 60px}
 h1{font:18px/1.4 'Press Start 2P',monospace;color:#f6e7b8;margin:0 0 24px}
 h2{font:12px/1.5 'Press Start 2P',monospace;color:#f2c94c;margin:28px 0 8px}
 a{color:#f2c94c}
+.dim{color:#9fb0a6}
 </style>
 </head>
 <body>
 <main>
 <h1>PRIVACY</h1>
-<p>This early version of Near Enuff has no accounts and no server. Your guesses, scores, streak and sound setting are saved only in your own browser's storage, and never leave your device.</p>
-<h2>THIRD PARTIES</h2>
-<p>The site is hosted on GitHub Pages, and its fonts load from Google Fonts, so those services see your IP address when the page loads. There are no ads, analytics or tracking cookies.</p>
+<p class="dim">Last updated: 31 December 2026.</p>
+
+<h2>THE SHORT VERSION</h2>
+<p>Near Enuff keeps only what it needs to run the game: your guesses, your scores, your friends list and, if you sign in, your name. No ads, no analytics, no tracking cookies, and nothing is sold or shared.</p>
+
+<h2>PLAYING AS A GUEST</h2>
+<p>When you first open the game you get a guest account with a random ID. Your guesses and scores are saved to it on our server, so the game can score you fairly and remember today's round. Nothing about you personally is attached to it.</p>
+
+<h2>SIGNING IN WITH GOOGLE</h2>
+<p>If you sign in, Google tells us your name, email address and profile picture. We use your email only to recognise your account. We show your first name (which you can change) to people you've added as friends. We never show your email to anyone and never email you.</p>
+
+<h2>WHAT FRIENDS SEE</h2>
+<p>Someone becomes your friend only when one of you uses the other's code or invite link. Friends see your display name, your scores and the colour of each dart. They never see your guesses or your email.</p>
+
+<h2>WHAT EVERYONE SEES</h2>
+<p>The "better than X% of players" chart counts everyone's finished scores for the day, with no names attached.</p>
+
+<h2>ON YOUR DEVICE</h2>
+<p>Your browser's local storage keeps your sign-in session, a copy of your stats and your sound setting. These are needed for the game to work and aren't used for tracking.</p>
+
+<h2>WHERE IT'S KEPT</h2>
+<p>Data is stored with Supabase, our database provider, in Sydney, Australia. The site is hosted by GitHub Pages. Fonts load from Google Fonts and the database library loads from jsDelivr, so those services see your IP address when the page loads.</p>
+
 <h2>DELETING IT</h2>
-<p>Clear this site's data in your browser settings and everything is gone.</p>
+<p>Open <b>Your tab</b> in the game and choose "Delete my account". That removes your account, every score and your friends list straight away.</p>
+
 <p style="margin-top:36px"><a href="./">← Back to the board</a></p>
 </main>
 </body>
