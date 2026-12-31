@@ -305,7 +305,7 @@ async function loadDist(){try{DIST=await api.dist(day)}catch(e){DIST=null}update
 async function loadBoard(){
   if(!api||api.mode!=='live'||!ME||ME.anon){BOARD=null;return}
   try{BOARD=await api.board(day)}catch(e){}
-  paintBoard();rankLine();
+  if(profOpen()&&psec!=="friends")paintProfile(true);else paintBoard();rankLine();
 }
 // Rebuild today's round from what the server has saved (so reloading or switching device carries on).
 async function loadToday(){
@@ -526,41 +526,71 @@ const ICON={
   s:'<svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path fill="#f2c94c" d="M4 0h1v2H4zM3 2h3v1H3zM0 3h9v1H0zM1 4h7v1H1zM2 5h5v1H2zM1 6h3v1H1zM5 6h3v1H5zM1 7h2v2H1zM6 7h2v2H6z"/></svg>'
 };
 const ZC=z=>[ZONES[0].chalk,ZONES[1].chalk,ZONES[2].chalk,MISS.chalk][z]??'#3b4a43';
-let ptab='today',pmsg='',pdel=false,pname=false;
+let ptab='today',psec='me',pmsg='',pdel=false,pname=false;
 const profOpen=()=>!$('modal').hidden&&$('modal').dataset.view==='profile';
 const say=t=>{pmsg=t;const el=$('pMsg');if(el)el.textContent=t};
+// Called with 'today' or 'all' from the round-over screen and invite links: those go straight to Friends.
 function openProfile(tab,from){
-  ptab=tab||ptab;pdel=false;pname=false;
+  if(tab){ptab=tab;psec='friends'}
+  pdel=false;pname=false;
   $('modal').classList.add('wide');openModal('YOUR TAB','',from);$('modal').dataset.view='profile';
   paintProfile();loadBoard();
+}
+// The last seven boards as little chalk bars, today on the right.
+function formBars(s){
+  let h='';
+  for(let d=day-6;d<=day;d++){
+    const v=s.hist[d],lbl=d===day?'TODAY':'';
+    h+=v===undefined
+      ?`<div class="fb none" title="No.${d+1}: not played"><i></i><span>${lbl||'·'}</span></div>`
+      :`<div class="fb" title="No.${d+1}: ${v}"><em>${v}</em><i style="height:${Math.max(4,v)}%"></i><span>${lbl||'·'}</span></div>`;
+  }
+  return `<div class="form" aria-label="Your last seven boards">${h}</div>`;
 }
 function paintProfile(soft){
   if(!profOpen())return;
   // Don't wipe what someone is typing just because fresh numbers arrived.
   if(soft&&$('mBody').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const s=stats(),live=api?.mode==='live',guest=!ME||ME.anon;
-  let acct;
-  if(!api||!ME)acct='<p class="dim">Connecting…</p>';
-  else if(!live)acct='<p>Demo mode: this copy isn\'t connected to a server, so everything stays in this browser. Add your Supabase keys to <b>config.js</b> to turn on sign-in and friends.</p>';
-  else if(guest)acct='<p>You\'re playing as a guest on this device. Sign in to keep your record on any device and see how you fare against your friends.</p><button id="pIn">SIGN IN WITH GOOGLE</button>';
-  else if(pname)acct=`<form id="pNameF" class="row"><input id="pName" maxlength="24" value="${esc(ME.name)}" aria-label="Your name"><button>SAVE</button><button type="button" class="alt" id="pNameX">CANCEL</button></form>`;
-  else acct=`<p>Signed in as <b>${esc(ME.name||'you')}</b>. That's the name your friends see.</p><div class="row"><button class="alt" id="pNameE">CHANGE NAME</button><button class="alt" id="pOut">SIGN OUT</button></div>`;
-  let friends='';
-  if(live&&guest)friends='<p class="dim">Sign in to add friends and see how you fare against them.</p>';
-  else if(live)friends=`<p>Your friend code is <b class="code">${esc(ME.code)}</b>. Send your invite link, or swap codes.</p>
-<div class="row"><button id="pInv">COPY INVITE LINK</button></div>
-<form id="pAddF" class="row" style="margin-top:10px"><input id="pAdd" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FRIEND CODE" aria-label="A friend's code"><button>ADD</button></form>
-<div class="row tabs"><button class="${ptab==='today'?'':'alt'}" id="tToday">TODAY</button><button class="${ptab==='all'?'':'alt'}" id="tAll">ALL TIME</button></div>
+  const got=TROPHIES.filter(t=>t.ok(s)).length,nf=(BOARD||[]).filter(r=>!r.me).length;
+  // Who you are, as a small card at the top.
+  const nm=guest?'GUEST':(ME.name||'You'),ini=guest?'?':esc((ME.name||'?').trim().charAt(0).toUpperCase()||'?');
+  let who,acts='';
+  if(!api||!ME)who='<span class="dim">Connecting…</span>';
+  else if(!live)who='<b>DEMO MODE</b><span class="dim">Not connected to a server. Stats stay in this browser.</span>';
+  else if(guest){who=`<b>${nm}</b><span class="dim">Stats saved on this device only</span>`;if(psec!=='friends')acts='<button id="pIn" class="sm">SIGN IN WITH GOOGLE</button>'}
+  else if(pname)who=`<form id="pNameF" class="row nf"><input id="pName" maxlength="24" value="${esc(ME.name)}" aria-label="Your name"><button class="sm">SAVE</button><button type="button" class="alt sm" id="pNameX">CANCEL</button></form>`;
+  else{who=`<b>${esc(nm)}</b><span class="dim">Signed in · the name friends see</span>`;acts='<button class="alt sm" id="pNameE">RENAME</button><button class="alt sm" id="pOut">SIGN OUT</button>'}
+  const card=`<div class="pid"><div class="av" aria-hidden="true">${ini}</div><div class="pwho">${who}</div>${acts?`<div class="pacts">${acts}</div>`:''}</div>`;
+  const seg=(id,label)=>`<button role="tab" aria-selected="${psec===id}" class="${psec===id?'on':''}" data-sec="${id}">${label}</button>`;
+  const segs=`<div class="seg" role="tablist">${seg('me','STATS')}${live?seg('friends',`FRIENDS${nf?` <small>${nf}</small>`:''}`):''}${seg('trophies',`TROPHIES <small>${got}/${TROPHIES.length}</small>`)}</div>`;
+  let body='';
+  if(psec==='me'){
+    body=!s.played
+      ?`<div class="empty">${ICON.t}<p>Your tab's empty.<br><span class="dim">Finish today's board and your numbers start here.</span></p></div>`
+      :`<div class="kpi"><div class="gold"><b>${s.top}</b><span>best score</span></div><div><b>${s.streak}</b><span>day streak</span></div><div><b>${s.avg}</b><span>average</span></div><div><b>${s.played}</b><span>played</span></div></div>
+<div class="step">LAST 7 BOARDS</div>${formBars(s)}
+<ul class="tally">
+<li><i style="background:${ZC(0)}"></i>Bullseyes<b>${s.bulls}</b></li>
+<li><i style="background:${ZC(1)}"></i>Outer bulls<b>${s.outer}</b></li>
+<li><i class="rh"></i>Robin Hoods<b>${s.rh}</b></li>
+<li><i class="bs"></i>Best streak<b>${s.best}</b></li>
+</ul>`;
+  }else if(psec==='friends'){
+    body=guest
+      ?`<div class="empty">${ICON.p}<p>Darts are better with mates.<br><span class="dim">Sign in to swap codes and see each other's scores every day.</span></p><button id="pIn2">SIGN IN WITH GOOGLE</button></div>`
+      :`<div class="invite"><div><span class="dim">YOUR CODE</span><b class="code">${esc(ME.code)}</b></div><button id="pInv" class="sm">COPY INVITE LINK</button></div>
+<form id="pAddF" class="row addf"><input id="pAdd" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ADD A FRIEND'S CODE" aria-label="A friend's code"><button class="sm">ADD</button></form>
+<div class="seg mini" role="tablist"><button role="tab" aria-selected="${ptab==='today'}" class="${ptab==='today'?'on':''}" id="tToday">TODAY</button><button role="tab" aria-selected="${ptab==='all'}" class="${ptab==='all'?'on':''}" id="tAll">ALL TIME</button></div>
 <div id="pBoard"></div>`;
-  $('mBody').innerHTML=`<div id="pAcct">${acct}</div>
-<p class="pmsg" id="pMsg" role="status">${esc(pmsg)}</p>
-<div class="hero"><div><b>${s.bulls}</b><span>bullseyes</span></div><div><b>${s.rh}</b><span>Robin Hoods</span></div><div><b>${s.outer}</b><span>outer bulls</span></div></div>
-<div class="nums"><div><b>${s.played}</b><span>played</span></div><div><b>${s.streak}</b><span>streak</span></div><div><b>${s.best}</b><span>best streak</span></div><div><b>${s.top}</b><span>best score</span></div></div>
-${live?`<div class="step">YOU AND YOUR FRIENDS</div>${friends}`:''}
-<div class="step" style="margin-top:16px">TROPHIES</div>
-<div class="tro">${TROPHIES.map(t=>`<div class="${t.ok(s)?'':'lock'}">${ICON[t.ic]}<b>${t.n}</b><span>${t.ok(s)?'Earned':t.d}</span></div>`).join('')}</div>
-<div class="pfoot" id="pFoot"></div>`;
+  }else{
+    body=`<div class="tprog"><i style="width:${Math.round(got/TROPHIES.length*100)}%"></i></div>
+<div class="tro">${TROPHIES.map(t=>{const ok=t.ok(s);return `<div class="${ok?'got':'lock'}" title="${t.d}">${ICON[t.ic]}<b>${t.n}</b><span>${ok?'EARNED':t.d}</span></div>`}).join('')}</div>`;
+  }
+  $('mBody').innerHTML=`${card}<p class="pmsg" id="pMsg" role="status">${esc(pmsg)}</p>${segs}<div class="psec">${body}</div><div class="pfoot" id="pFoot"></div>`;
+  $('mBody').querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{psec=b.dataset.sec;pmsg='';paintProfile();if(psec==='friends')loadBoard()});
   const on=(id,ev,f)=>{const el=$(id);if(el)el[ev]=f};
+  on('pIn2','onclick',async()=>{say('Off to Google…');try{await api.signIn()}catch(e){say(msgOf(e))}});
   on('pIn','onclick',async()=>{say('Off to Google…');try{await api.signIn()}catch(e){say(msgOf(e))}});
   on('pOut','onclick',async()=>{say('Signing out…');try{await api.signOut()}catch(e){}clearLocal();location.reload()});
   on('pNameE','onclick',()=>{pname=true;paintProfile();$('pName').focus();$('pName').select()});
