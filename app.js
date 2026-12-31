@@ -454,12 +454,13 @@ ${z(ZONES[0].chalk,20,'BULLSEYE','within 5%')}
 ${z(ZONES[1].chalk,12,'OUTER BULL','within 20%')}
 ${z(ZONES[2].chalk,5,'ON THE BOARD','within 5×')}
 ${z(MISS.chalk,0,'MISSED','further out')}
+<li class="rh" style="--z:#ff5ad1">${ICON.r}<span>ROBIN HOOD</span><small>within 1% · a bullseye plus a badge</small></li>
 </ul>
 <ul class="facts">
 <li><i>25s</i>a dart, then it throws itself</li>
 <li><i>%</i>10% out is 10% out, whatever the size</li>
 <li><i>1×</i>same board for everyone, new at midnight</li>
-</ul>${full?`<p class="dim small">Your dart's colour shows how close you were: watch it change as it flies. When time runs out, whatever you've typed gets thrown, and an empty box is a miss. Within 1% earns a Robin Hood.</p>`:''}`;
+</ul>${full?`<p class="dim small">Your dart's colour shows how close you were: watch it change as it flies. When time runs out, whatever you've typed gets thrown, and an empty box is a miss.</p>`:''}`;
 }
 const pad=n=>String(n).padStart(2,'0');
 function tick(){
