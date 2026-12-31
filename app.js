@@ -1,4 +1,4 @@
-// Near Enough: the game. Plain JavaScript, no build step.
+// Near Enuff: the game. Plain JavaScript, no build step.
 import {makeApi} from './api.js';
 
 const CFG=window.NE_CONFIG||{};
@@ -340,7 +340,7 @@ function render(){
   meta();
   const k=st.guesses.length;
   if(st.phase==='loading'){
-    panel.innerHTML=`<h2>NEAR ENOUGH</h2><p class="dim">Chalking up today's board…</p>`;
+    panel.innerHTML=`<h2>NEAR ENUFF</h2><p class="dim">Chalking up today's board…</p>`;
   }else if(st.phase==='error'){
     panel.innerHTML=`<h2>THE PUB'S SHUT</h2><p>${esc(st.err||'Something went wrong.')}</p><button id="retry">TRY AGAIN</button>`;
     $('retry').onclick=()=>location.reload();
@@ -422,7 +422,7 @@ function render(){
 </div>
 </div>
 <ul class="list">${Q.map((q,i)=>`<li>${sw(dc(rs[i]))}<span>${esc(q.q)}<br><span class="dim">you ${st.guesses[i]==null?'ran out of time':fmt(st.guesses[i])} · answer ${fmt(q.a)} ${esc(q.u)}</span></span><span>${rs[i].pts}</span></li>`).join('')}</ul>`;
-    const text=`Near Enough No.${no} · ${tot}/100\n${rs.map(r=>r.robin?'🟣':r.z.em).join('')}\n${SHARE}`;
+    const text=`Near Enuff No.${no} · ${tot}/100\n${rs.map(r=>r.robin?'🟣':r.z.em).join('')}\n${SHARE}`;
     $('seeStats').onclick=e=>{e.preventDefault();openStats(e.target)};
     $('seeReg').onclick=e=>openProfile('today',e.currentTarget);
     updateCurve();rankLine();tick();
@@ -434,7 +434,7 @@ function render(){
       try{if(!blob)throw 0;await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);msg('Image copied. Paste it into your group chat.')}
       catch(e){
         // Phones often can't copy images but can share them.
-        try{const f=new File([blob],'near-enough-'+no+'.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text});msg('Shared.');return}}catch(x){if(x?.name==='AbortError')return}
+        try{const f=new File([blob],'near-enuff-'+no+'.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text});msg('Shared.');return}}catch(x){if(x?.name==='AbortError')return}
         msg('This browser blocked copying the image. Long-press or right-click the picture to save it.');
       }
     };
@@ -567,7 +567,7 @@ ${live?`<div class="step">YOU AND YOUR FRIENDS</div>${friends}`:''}
   on('pNameX','onclick',()=>{pname=false;paintProfile()});
   on('pNameF','onsubmit',async e=>{e.preventDefault();try{const r=await api.setName($('pName').value);ME.name=r.name;pname=false;paintProfile();say('Name saved.');loadBoard()}catch(x){say(msgOf(x))}});
   on('pInv','onclick',async()=>{
-    const link=SHARE+(SHARE.includes('?')?'&':'?')+'add='+ME.code,text=`Come and throw darts with me on Near Enough: ${link}`;
+    const link=SHARE+(SHARE.includes('?')?'&':'?')+'add='+ME.code,text=`Come and throw darts with me on Near Enuff: ${link}`;
     try{await navigator.clipboard.writeText(text);say('Invite link copied. Paste it into your group chat.')}catch(e){say('Copying is blocked here. Your link: '+link)}
   });
   on('pAddF','onsubmit',async e=>{
@@ -668,7 +668,7 @@ async function makeImage(rs,tot){
   rs.forEach((r,k)=>dartAt(sx,g.cx+Math.round(r.x*g.R),g.cy+Math.round(r.y*g.R),dc(r)));
   const c=document.createElement('canvas');c.width=720;c.height=920;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   x.fillStyle='#3a2216';x.fillRect(0,0,720,128);x.fillStyle='#6b4226';x.fillRect(0,120,720,8);
-  x.textBaseline='middle';x.fillStyle='#f6e7b8';x.font="28px 'Press Start 2P', monospace";x.fillText('NEAR ENOUGH',36,62);
+  x.textBaseline='middle';x.fillStyle='#f6e7b8';x.font="28px 'Press Start 2P', monospace";x.fillText('NEAR ENUFF',36,62);
   x.textAlign='right';x.fillStyle='#f2c94c';x.font="20px 'Press Start 2P', monospace";x.fillText('No.'+no,684,62);x.textAlign='left';
   x.drawImage(sc,0,128,720,624);
   x.fillStyle='#6b4226';x.fillRect(0,752,720,8);x.fillStyle='#1d2622';x.fillRect(0,760,720,120);

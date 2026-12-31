@@ -1,4 +1,4 @@
-// Settings for your copy of Near Enough. These values are public by design (they ship to every browser).
+// Settings for your copy of Near Enuff. These values are public by design (they ship to every browser).
 // Leave the Supabase ones empty to run in demo mode: the game works, but only in this browser, with no sign-in.
 window.NE_CONFIG = {
   supabaseUrl: '',        // e.g. 'https://abcdefghijkl.supabase.co'  (Supabase > Project Settings > API)

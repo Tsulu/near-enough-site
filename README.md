@@ -1,4 +1,4 @@
-# Near Enough
+# Near Enuff
 
 A daily estimation game played at a pixel-art pub dartboard. Play: https://nearenuff.com/
 

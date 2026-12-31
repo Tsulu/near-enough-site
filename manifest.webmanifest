@@ -1,6 +1,6 @@
 {
-  "name": "Near Enough",
-  "short_name": "Near Enough",
+  "name": "Near Enuff",
+  "short_name": "Near Enuff",
   "description": "A daily estimation game played at a pub dartboard.",
   "start_url": "./",
   "scope": "./",
