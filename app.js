@@ -137,19 +137,34 @@ function layout(){
   $('stamp').style.top=Math.round((G.cy-G.R*.6)*S)+'px';
   if(mode==='board')draw();
 }
-// Chalk on the cabinet doors: day number and streak tally on the left, each dart's score on the right.
-function chalk(x,ox,oy){
-  const {R,cx,cy}=G;x.fillStyle='#d6d9cf';
-  const lx=Math.round(cx-2.09*R)+ox,rx=Math.round(cx+2.09*R)+ox,ty=Math.round(cy-1.0*R)+oy;
-  pixText(x,'No.'+no,lx,ty);
-  const s=stats(),n=s.last>=day-1?s.streak:0;
-  for(let i=0;i<Math.min(n,20);i++){const grp=Math.floor(i/5),j=i%5,gx=lx-8+j*4,gy=ty+10+grp*9;if(j===4)x.fillRect(lx-9,gy+3,15,1);else x.fillRect(gx,gy,1,7)}
-  results().slice(0,shown).forEach((r,k)=>{x.fillStyle=dc(r);x.fillRect(rx-9,ty+k*9-1,3,3);x.fillStyle='#d6d9cf';pixText(x,String(r.pts),rx+3,ty+k*9)});
+// Chalk on the cabinet doors, written as HTML laid over the canvas so it stays crisp:
+// today's specials (the scoring zones) on the left, tonight's darts, total and streak on the right.
+const doorL=document.createElement('div'),doorR=document.createElement('div');
+doorL.className=doorR.className='door';doorL.hidden=doorR.hidden=true;
+doorL.setAttribute('aria-hidden','true');doorR.setAttribute('aria-hidden','true');
+document.body.append(doorL,doorR);
+let doorKey='';
+function doorBox(el,x0){const r=cv.getBoundingClientRect(),w=1.22*G.R*S;Object.assign(el.style,{left:r.left+x0*S+'px',top:r.top+(G.cy-1.24*G.R)*S+'px',width:w+'px',height:2.48*G.R*S+'px',fontSize:Math.max(12,Math.min(26,w/11.5))+'px'})}
+function tally(n){let s='';for(let i=0;i<n;i++){if(i%5===0)s+='<span class="grp">';s+=i%5===4?'<i class="x"></i></span>':'<i></i>'}if(n%5)s+='</span>';return s}
+function chalk(){
+  doorL.hidden=doorR.hidden=!G.doors;
+  if(!G.doors)return;
+  doorBox(doorL,G.cx-2.7*G.R);doorBox(doorR,G.cx+1.48*G.R);
+  const s=stats(),streak=s.last>=day-1?s.streak:0,rs=results().slice(0,shown),k=st.guesses.length,now=st.phase==='ask'?k:-1;
+  const key=[no,shown,k,st.phase,streak].join();if(key===doorKey)return;doorKey=key;
+  const m=(c,n,p,w)=>`<li style="--c:${c}"><b>${n}</b><i></i><em>${p}</em><small>${w}</small></li>`;
+  doorL.innerHTML=`<h4>TODAY'S<br>SPECIALS</h4><ul class="menu">${m(ZONES[0].chalk,'BULLSEYE',20,'within 5%')}${m(ZONES[1].chalk,'OUTER BULL',12,'within 20%')}${m(ZONES[2].chalk,'ON THE BOARD',5,'within 5×')}${m(ROBIN,'ROBIN HOOD','★','within 1%')}</ul><p>5 darts · 25s each<br>one board for everyone</p>`;
+  const rows=[0,1,2,3,4].map(i=>{const r=rs[i];
+    return r?`<li><span>${i+1}</span><b style="background:${dc(r)}"></b><em>${r.pts}</em></li>`
+      :`<li class="${i===now?'now':'todo'}"><span>${i+1}</span><b></b><em>${i===now?'◀':'–'}</em></li>`}).join('');
+  doorR.innerHTML=`<h4>No.${no}</h4><ol class="sc">${rows}</ol><hr><div class="tot">${rs.reduce((a,r)=>a+r.pts,0)}<small>/100</small></div>`+
+    (streak?`<div class="tally">${tally(Math.min(streak,20))}</div><p>${streak} night streak</p>`:`<p>play tonight to<br>start a streak</p>`);
 }
+addEventListener('resize',()=>{doorKey=''});
 function draw(ox=0,oy=0){
   ctx.fillStyle='#120a06';ctx.fillRect(0,0,W,H);
   ctx.drawImage(bg,ox,oy);
-  if(G.doors)chalk(ctx,ox,oy);
+  chalk();
   results().slice(0,shown).forEach((r,k)=>dartAt(ctx,G.cx+ox+Math.round(r.x*G.R),G.cy+oy+Math.round(r.y*G.R),dc(r),G.R>=44?2:1));
   for(const p of parts){ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x)+ox,Math.round(p.y)+oy,1,1)}
 }
