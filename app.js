@@ -345,8 +345,8 @@ function render(){
     panel.innerHTML=`<h2>THE PUB'S SHUT</h2><p>${esc(st.err||'Something went wrong.')}</p><button id="retry">TRY AGAIN</button>`;
     $('retry').onclick=()=>location.reload();
   }else if(st.phase==='intro'){
-    panel.innerHTML=`<h2>FIVE NUMBERS. FIVE DARTS.</h2>${rulesHTML()}
-<button id="start">STEP UP TO THE OCHE</button>`;
+    panel.innerHTML=`<div class="kick">BOARD No.${day+1}</div><h2 class="title">FIVE NUMBERS. FIVE DARTS.</h2>${rulesHTML()}
+<button id="start" class="go">STEP UP TO THE OCHE</button>`;
     $('start').onclick=()=>{audio();st.phase='ask';save();render()};
   }else if(st.phase==='ask'&&!Q[k]){
     // Ask the server for this dart's question. That starts its 25-second clock.
@@ -445,15 +445,21 @@ function render(){
 }
 
 // ---- Top bar: how to play, stats, sound ----
-function rulesHTML(){
-  return `<p>Guess each number. The closer you are, the closer your dart lands to the bull. Closeness is a ratio, so 10% out on a billion counts the same as 10% out on a hundred.</p>
-<ul class="rules">
-<li>${sw(ZONES[0].chalk)}Bullseye: within 5%<span>20</span></li>
-<li>${sw(ZONES[1].chalk)}Outer bull: within 20%<span>12</span></li>
-<li>${sw(ZONES[2].chalk)}On the board: within 5×<span>5</span></li>
-<li>${sw(MISS.chalk)}Missed: further out<span>0</span></li>
+// The scoring card, used on the start panel and in How to play (full adds the fine print).
+function rulesHTML(full){
+  const z=(c,pts,name,rule)=>`<li style="--z:${c}"><b>${pts}</b><span>${name}</span><small>${rule}</small></li>`;
+  return `<p class="lead">Guess each number. The closer you are, the closer your dart lands to the bull.</p>
+<ul class="zones">
+${z(ZONES[0].chalk,20,'BULLSEYE','within 5%')}
+${z(ZONES[1].chalk,12,'OUTER BULL','within 20%')}
+${z(ZONES[2].chalk,5,'ON THE BOARD','within 5×')}
+${z(MISS.chalk,0,'MISSED','further out')}
 </ul>
-<p class="dim">Your dart's colour shows how close you were. Watch it change as it flies. You get 25 seconds a dart: when time runs out, whatever you've typed gets thrown, and an empty box is a miss. Same five questions for everyone, new board at midnight.</p>`;
+<ul class="facts">
+<li><i>25s</i>a dart, then it throws itself</li>
+<li><i>%</i>10% out is 10% out, whatever the size</li>
+<li><i>1×</i>same board for everyone, new at midnight</li>
+</ul>${full?`<p class="dim small">Your dart's colour shows how close you were: watch it change as it flies. When time runs out, whatever you've typed gets thrown, and an empty box is a miss. Within 1% earns a Robin Hood.</p>`:''}`;
 }
 const pad=n=>String(n).padStart(2,'0');
 function tick(){
@@ -496,7 +502,7 @@ $('bReset').onclick=e=>{
   $('rToday').onclick=()=>{api.resetDay(day);delete ROUNDS[day];localStorage.removeItem('ne3:day:'+day);fresh()};
   $('rAll').onclick=()=>{api.wipe();ROUNDS={};clearLocal();fresh()};
 };
-$('bHelp').onclick=e=>openModal('HOW TO PLAY',rulesHTML()+'<p class="dim"><a href="privacy.html">Privacy</a></p>',e.currentTarget);
+$('bHelp').onclick=e=>openModal('HOW TO PLAY',rulesHTML(true)+'<p class="dim"><a href="privacy.html">Privacy</a></p>',e.currentTarget);
 $('bStats').onclick=e=>openStats(e.currentTarget);
 function setSound(){
   const b=$('bSound');b.setAttribute('aria-pressed',String(!muted));b.setAttribute('aria-label',muted?'Sound off':'Sound on');
